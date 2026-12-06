@@ -16,10 +16,12 @@ jobs:
           persist-credentials: false
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        # setup-node v4.4.0 caches only when `cache` names a package manager
+        # (it has no package-manager-cache input), so leaving `cache` unset
+        # keeps caching off. `cache: false` is not a valid value and fails.
         # zizmor: ignore[cache-poisoning]
         with:
           node-version: 22
-          cache: false
 
       - name: Install npm
         # zizmor: ignore[adhoc-packages]
