@@ -1,9 +1,10 @@
 {
-  "$schema": "https://packageurl.org/schemas/purl-test.schema-1.0.json",
+  "$schema": "https://packageurl.org/purl-schemas/purl-test.schema-0.2.json",
   "tests": [
     {
+      "test_case_id": "vscode-extension-001",
       "description": "Parse test for basic VS Code Extension PURL with version",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:vscode-extension/redhat/java@1.46.2025091308",
       "expected_output": {
@@ -15,20 +16,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "vscode-extension-002",
       "description": "Roundtrip test for basic VS Code Extension PURL with version",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:vscode-extension/redhat/java@1.46.2025091308",
       "expected_output": "pkg:vscode-extension/redhat/java@1.46.2025091308",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "vscode-extension-003",
       "description": "Build test for basic VS Code Extension PURL with version",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "vscode-extension",
@@ -40,11 +43,12 @@
       },
       "expected_output": "pkg:vscode-extension/redhat/java@1.46.2025091308",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "vscode-extension-004",
       "description": "Parse test for VS Code Extension PURL with platform qualifier",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:vscode-extension/redhat/java@1.46.2025091308?platform=linux-x64",
       "expected_output": {
@@ -58,20 +62,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "vscode-extension-005",
       "description": "Roundtrip test for VS Code Extension PURL with platform qualifier",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:vscode-extension/redhat/java@1.46.2025091308?platform=linux-x64",
       "expected_output": "pkg:vscode-extension/redhat/java@1.46.2025091308?platform=linux-x64",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "vscode-extension-006",
       "description": "Build test for VS Code Extension PURL with platform qualifier",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "vscode-extension",
@@ -85,11 +91,12 @@
       },
       "expected_output": "pkg:vscode-extension/redhat/java@1.46.2025091308?platform=linux-x64",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "vscode-extension-007",
       "description": "Parse test for VS Code Extension PURL without version",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:vscode-extension/ms-python/python",
       "expected_output": {
@@ -101,20 +108,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "vscode-extension-008",
       "description": "Roundtrip test for VS Code Extension PURL without version",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:vscode-extension/ms-python/python",
       "expected_output": "pkg:vscode-extension/ms-python/python",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "vscode-extension-009",
       "description": "Build test for VS Code Extension PURL without version",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "vscode-extension",
@@ -126,11 +135,12 @@
       },
       "expected_output": "pkg:vscode-extension/microsoft/python",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "vscode-extension-010",
       "description": "Parse test for VS Code Extension PURL with darwin-arm64 platform",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:vscode-extension/microsoft/python@2024.10.0?platform=darwin-arm64",
       "expected_output": {
@@ -144,11 +154,12 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "vscode-extension-011",
       "description": "Parse test for VS Code Extension PURL with win32-x64 platform",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:vscode-extension/golang/go@0.39.1?platform=win32-x64",
       "expected_output": {
@@ -162,20 +173,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "vscode-extension-012",
       "description": "Parse test for VS Code Extension PURL without namespace should fail",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:vscode-extension/java@1.46.2025091308",
       "expected_output": null,
       "expected_failure": true,
-      "expected_failure_reason": "VS Code Extension PURLs require a namespace (publisher)"
+      "expected_message": "VS Code Extension PURLs require a namespace (publisher)"
     },
     {
+      "test_case_id": "vscode-extension-013",
       "description": "Build test for VS Code Extension PURL without namespace should fail",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "vscode-extension",
@@ -187,11 +200,12 @@
       },
       "expected_output": null,
       "expected_failure": true,
-      "expected_failure_reason": "VS Code Extension PURLs require a namespace (publisher)"
+      "expected_message": "VS Code Extension PURLs require a namespace (publisher)"
     },
     {
+      "test_case_id": "vscode-extension-014",
       "description": "Parse test for VS Code Extension PURL with platform=universal (default)",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:vscode-extension/redhat/java@1.46.2025091308?platform=universal",
       "expected_output": {
@@ -205,7 +219,7 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     }
   ]
 }

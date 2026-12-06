@@ -1,43 +1,47 @@
 {
-  "$schema": "https://packageurl.org/schemas/purl-test.schema-0.1.json",
+  "$schema": "https://packageurl.org/purl-schemas/purl-test.schema-0.2.json",
   "tests": [
     {
-      "description": "bitbucket namespace and name preserve case. Roundtrip an input purl to canonical.",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_case_id": "bitbucket-001",
+      "description": "bitbucket namespace and name should be lowercased. Roundtrip an input purl to canonical.",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg:bitbucket/birKenfeld/pyGments-main@244fd47e07d1014f0aed9c",
-      "expected_output": "pkg:bitbucket/birKenfeld/pyGments-main@244fd47e07d1014f0aed9c",
+      "expected_output": "pkg:bitbucket/birkenfeld/pygments-main@244fd47e07d1014f0aed9c",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
-      "description": "bitbucket namespace and name preserve case",
-      "test_group": "base",
+      "test_case_id": "bitbucket-002",
+      "description": "bitbucket namespace and name should be lowercased",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:bitbucket/birKenfeld/pyGments-main@244fd47e07d1014f0aed9c",
       "expected_output": {
         "type": "bitbucket",
-        "namespace": "birKenfeld",
-        "name": "pyGments-main",
+        "namespace": "birkenfeld",
+        "name": "pygments-main",
         "version": "244fd47e07d1014f0aed9c",
         "qualifiers": null,
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
-      "description": "bitbucket lowercase canonical input roundtrips unchanged",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_case_id": "bitbucket-003",
+      "description": "bitbucket namespace and name should be lowercased. Roundtrip a canonical input to canonical output.",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:bitbucket/birkenfeld/pygments-main@244fd47e07d1014f0aed9c",
       "expected_output": "pkg:bitbucket/birkenfeld/pygments-main@244fd47e07d1014f0aed9c",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
-      "description": "bitbucket build from lowercase components",
-      "test_group": "base",
+      "test_case_id": "bitbucket-004",
+      "description": "bitbucket namespace and name should be lowercased",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "bitbucket",
@@ -49,11 +53,12 @@
       },
       "expected_output": "pkg:bitbucket/birkenfeld/pygments-main@244fd47e07d1014f0aed9c",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "bitbucket-005",
       "description": "Parse test for PURL type: bitbucket",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:bitbucket/birkenfeld/pygments-main@244fd47e07d1014f0aed9c",
       "expected_output": {
@@ -65,20 +70,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "bitbucket-006",
       "description": "Roundtrip test for PURL type: bitbucket",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:bitbucket/birkenfeld/pygments-main@244fd47e07d1014f0aed9c",
       "expected_output": "pkg:bitbucket/birkenfeld/pygments-main@244fd47e07d1014f0aed9c",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "bitbucket-007",
       "description": "Build test  for PURL type: bitbucket",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "bitbucket",
@@ -90,7 +97,7 @@
       },
       "expected_output": "pkg:bitbucket/birkenfeld/pygments-main@244fd47e07d1014f0aed9c",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     }
   ]
 }

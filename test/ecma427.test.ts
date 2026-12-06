@@ -244,9 +244,8 @@ describe('parse: qualifiers', () => {
     expect(p.qualifiers).toEqual({ arch: 'x86', os: 'linux' });
   });
 
-  it('lowercases qualifier keys', () => {
-    const p = PackageURL.parse('pkg:npm/foo?Arch=x86&OS=linux');
-    expect(p.qualifiers).toEqual({ arch: 'x86', os: 'linux' });
+  it('rejects qualifier keys that are not lowercase', () => {
+    expect(() => PackageURL.parse('pkg:npm/foo?Arch=x86&OS=linux')).toThrow(/lowercase/);
   });
 
   it('percent-decodes qualifier values', () => {
@@ -566,18 +565,18 @@ describe('constructor: build from components', () => {
 // 11. TYPE-SPECIFIC NORMALIZATION
 // ---------------------------------------------------------------------------
 describe('type normalization: pypi', () => {
-  it('preserves name case', () => {
-    expect(PackageURL.parse('pkg:pypi/Django@4.2').name).toBe('Django');
+  it('lowercases name', () => {
+    expect(PackageURL.parse('pkg:pypi/Django@4.2').name).toBe('django');
   });
 
   it('replaces underscores with dashes', () => {
     expect(PackageURL.parse('pkg:pypi/my_package@1.0').name).toBe('my-package');
   });
 
-  it('replaces underscore with dash (separator normalization only)', () => {
-    const p = PackageURL.parse('pkg:pypi/My_Package@1.0');
-    expect(p.name).toBe('My-Package');
-    expect(p.toString()).toBe('pkg:pypi/My-Package@1.0');
+  it('collapses runs of dash, underscore and dot into one dash', () => {
+    const p = PackageURL.parse('pkg:pypi/My.PyPI_.--._Package@1.0');
+    expect(p.name).toBe('my-pypi-package');
+    expect(p.toString()).toBe('pkg:pypi/my-pypi-package@1.0');
   });
 
   it('prohibits namespace', () => {
@@ -614,10 +613,10 @@ describe('type normalization: maven', () => {
 });
 
 describe('type normalization: github', () => {
-  it('preserves namespace and name case', () => {
+  it('lowercases namespace and name', () => {
     const p = PackageURL.parse('pkg:github/Package-URL/Purl-Spec@1.0');
-    expect(p.namespace).toBe('Package-URL');
-    expect(p.name).toBe('Purl-Spec');
+    expect(p.namespace).toBe('package-url');
+    expect(p.name).toBe('purl-spec');
   });
 
   it('requires namespace', () => {
@@ -626,10 +625,10 @@ describe('type normalization: github', () => {
 });
 
 describe('type normalization: bitbucket', () => {
-  it('preserves namespace and name case', () => {
+  it('lowercases namespace and name', () => {
     const p = PackageURL.parse('pkg:bitbucket/MyOrg/MyRepo@1.0');
-    expect(p.namespace).toBe('MyOrg');
-    expect(p.name).toBe('MyRepo');
+    expect(p.namespace).toBe('myorg');
+    expect(p.name).toBe('myrepo');
   });
 });
 
@@ -647,9 +646,9 @@ describe('type normalization: docker', () => {
 });
 
 describe('type normalization: huggingface', () => {
-  it('preserves version case (commit hash)', () => {
+  it('lowercases version (commit hash)', () => {
     const p = PackageURL.parse('pkg:huggingface/google/bert-base-uncased@CD5EF3A3');
-    expect(p.version).toBe('CD5EF3A3');
+    expect(p.version).toBe('cd5ef3a3');
   });
 
   it('preserves name case', () => {
@@ -671,10 +670,10 @@ describe('type normalization: golang', () => {
 });
 
 describe('type normalization: composer', () => {
-  it('preserves namespace and name case', () => {
+  it('lowercases namespace and name', () => {
     const p = PackageURL.parse('pkg:composer/Laravel/Framework@10.0');
-    expect(p.namespace).toBe('Laravel');
-    expect(p.name).toBe('Framework');
+    expect(p.namespace).toBe('laravel');
+    expect(p.name).toBe('framework');
   });
 
   it('requires namespace', () => {
@@ -705,8 +704,9 @@ describe('type normalization: cargo', () => {
 });
 
 describe('type normalization: cpan', () => {
-  it('requires namespace', () => {
-    expect(() => new PackageURL('cpan', null, 'Foo', '1.0', null, null)).toThrow(/namespace/);
+  it('accepts no namespace (optional)', () => {
+    const p = new PackageURL('cpan', null, 'DateTime', '1.55', { author: 'DROLSKY' }, null);
+    expect(p.toString()).toBe('pkg:cpan/DateTime@1.55?author=DROLSKY');
   });
 
   it('rejects :: in name', () => {
@@ -737,11 +737,11 @@ describe('type normalization: swid', () => {
 });
 
 describe('type normalization: vscode-extension', () => {
-  it('preserves namespace, name, and version case', () => {
+  it('lowercases namespace, name, and version', () => {
     const p = PackageURL.parse('pkg:vscode-extension/MS-Python/Python@2024.1.ABC');
-    expect(p.namespace).toBe('MS-Python');
-    expect(p.name).toBe('Python');
-    expect(p.version).toBe('2024.1.ABC');
+    expect(p.namespace).toBe('ms-python');
+    expect(p.name).toBe('python');
+    expect(p.version).toBe('2024.1.abc');
   });
 
   it('requires namespace', () => {
@@ -750,12 +750,12 @@ describe('type normalization: vscode-extension', () => {
 });
 
 describe('type normalization: mlflow', () => {
-  it('preserves name case regardless of repository_url', () => {
+  it('lowercases name for Databricks', () => {
     const p = new PackageURL(
       'mlflow', null, 'CreditFraud', '3',
       { repository_url: 'https://adb-123.azuredatabricks.net/api/2.0/mlflow' }, null
     );
-    expect(p.name).toBe('CreditFraud');
+    expect(p.name).toBe('creditfraud');
   });
 
   it('preserves name case for Azure ML', () => {
@@ -777,11 +777,12 @@ describe('type normalization: mlflow', () => {
 // ---------------------------------------------------------------------------
 describe('namespace enforcement', () => {
   const requiredNs = [
-    'alpm', 'apk', 'bitbucket', 'composer', 'cpan', 'deb', 'github',
-    'golang', 'huggingface', 'maven', 'rpm', 'swift', 'vscode-extension', 'yocto',
+    'alpm', 'apk', 'bitbucket', 'composer', 'deb', 'git', 'github',
+    'golang', 'huggingface', 'maven', 'qpkg', 'rpm', 'swift', 'vscode-extension',
   ];
   const prohibitedNs = [
-    'bazel', 'bitnami', 'cargo', 'cran', 'julia', 'mlflow', 'nuget', 'oci', 'otp', 'pypi',
+    'bazel', 'bitnami', 'cargo', 'chrome-extension', 'cocoapods', 'conda', 'cran', 'gem',
+    'hackage', 'julia', 'mlflow', 'nuget', 'oci', 'opam', 'otp', 'pub', 'pypi', 'vcpkg',
   ];
 
   for (const t of requiredNs) {
@@ -806,8 +807,8 @@ describe('namespace enforcement', () => {
 // 13. TYPE REGISTRY
 // ---------------------------------------------------------------------------
 describe('type registry', () => {
-  it('has 38 registered types', () => {
-    expect(registeredTypes().length).toBe(38);
+  it('has 42 registered types', () => {
+    expect(registeredTypes().length).toBe(42);
   });
 
   it('returns types sorted alphabetically', () => {
@@ -821,8 +822,9 @@ describe('type registry', () => {
     expect(npm).toBeDefined();
     expect(npm!.type).toBe('npm');
     expect(npm!.namespace.requirement).toBe('optional');
-    expect(npm!.namespace.caseSensitive).toBe(false);
-    expect(npm!.name.caseSensitive).toBe(false);
+    expect(npm!.namespace.caseSensitive).toBe(true);
+    expect(npm!.name.caseSensitive).toBe(true);
+    expect(lookupType('github')!.name.caseSensitive).toBe(false);
   });
 
   it('lookupType is case-insensitive', () => {
@@ -881,9 +883,15 @@ describe('type registry', () => {
 // 14. API CONTRACTS — equals, matchesBase, withVersion, withQualifiers
 // ---------------------------------------------------------------------------
 describe('API: equals()', () => {
-  it('not equal when case differs (no implicit normalization)', () => {
+  it('equal when case differs only in a case-insensitive field', () => {
     const a = PackageURL.parse('pkg:pypi/Django@4.2');
     const b = PackageURL.parse('pkg:pypi/django@4.2');
+    expect(a.equals(b)).toBe(true);
+  });
+
+  it('not equal when case differs in a case-sensitive field', () => {
+    const a = PackageURL.parse('pkg:maven/org.example/Foo@1.0');
+    const b = PackageURL.parse('pkg:maven/org.example/foo@1.0');
     expect(a.equals(b)).toBe(false);
   });
 
@@ -1219,55 +1227,133 @@ describe('edge cases', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 18. CASE PRESERVATION — regression anchor against silent lowercasing
+// 18. CASE NORMALIZATION — driven by each type definition's case_sensitive flag
 // ---------------------------------------------------------------------------
-// The library does not silently lowercase identifier data. Mixed-case input
-// must survive parse/toString roundtrips for every type, including those the
-// PURL spec marks case-insensitive. Type identifier and qualifier keys are
-// still lowercased (separate spec rules unrelated to identifier data).
-describe('case preservation', () => {
-  const mixedCaseRoundtrips: Array<[string, string]> = [
+// Fields a type definition marks case-insensitive are lowercased (purl-spec
+// tests require this). Fields it marks case-sensitive, or leaves unstated,
+// keep their case.
+describe('case normalization', () => {
+  const preserved: Array<[string, string]> = [
     ['npm name', 'pkg:npm/MyPackage@1.0.0'],
     ['npm scoped namespace', 'pkg:npm/%40MyScope/MyName@1.0'],
-    ['github namespace and name', 'pkg:github/Package-URL/Purl-Spec@v1.0'],
-    ['bitbucket namespace and name', 'pkg:bitbucket/MyOrg/MyRepo@1.0'],
     ['golang multi-segment namespace', 'pkg:golang/Google.Golang.Org/GenProto'],
-    ['composer namespace and name', 'pkg:composer/Laravel/Framework@10.0'],
-    ['alpm namespace and name', 'pkg:alpm/Arch/Pacman@6.0'],
-    ['apk namespace and name', 'pkg:apk/Alpine/Curl@7.0'],
-    ['bitnami name', 'pkg:bitnami/Wordpress@6.0'],
-    ['oci name', 'pkg:oci/MyImage@sha256:abc'],
-    ['otp name', 'pkg:otp/MyApp@1.0'],
-    ['vscode-extension all components', 'pkg:vscode-extension/MS-Python/Python@2024.1.ABC'],
-    ['huggingface uppercase commit hash', 'pkg:huggingface/EleutherAI/gpt-neo-1.3B@AABBCC'],
-    ['mlflow with databricks repo', 'pkg:mlflow/CreditFraud@3?repository_url=https:%2F%2Fadb.azuredatabricks.net'],
+    ['maven namespace and name', 'pkg:maven/Org.Example/MyLib@1.0'],
+    ['huggingface namespace and name', 'pkg:huggingface/EleutherAI/gpt-neo-1.3B@aabbcc'],
+    ['cpan name', 'pkg:cpan/DateTime@1.55'],
+    ['git namespace and name', 'pkg:git/github.com/Package-URL/Purl-Spec@v1.0'],
+    ['mlflow name outside Databricks', 'pkg:mlflow/CreditFraud@3?repository_url=https:%2F%2Fwestus2.api.azureml.ms%2Fmlflow%2Fv1.0'],
   ];
-
-  for (const [label, input] of mixedCaseRoundtrips) {
+  for (const [label, input] of preserved) {
     it(`preserves case for ${label}`, () => {
-      const p = PackageURL.parse(input);
-      expect(p.toString()).toBe(input);
+      expect(PackageURL.parse(input).toString()).toBe(input);
     });
   }
 
-  it('preserves case via constructor for case-insensitive types', () => {
-    const p = new PackageURL('npm', '@MyScope', 'MyPackage', '1.0.0', null, null);
-    expect(p.namespace).toBe('@MyScope');
-    expect(p.name).toBe('MyPackage');
-    expect(p.version).toBe('1.0.0');
+  const lowercased: Array<[string, string, string]> = [
+    ['github namespace and name', 'pkg:github/Package-URL/Purl-Spec@v1.0', 'pkg:github/package-url/purl-spec@v1.0'],
+    ['bitbucket namespace and name', 'pkg:bitbucket/MyOrg/MyRepo@1.0', 'pkg:bitbucket/myorg/myrepo@1.0'],
+    ['composer namespace and name', 'pkg:composer/Laravel/Framework@10.0', 'pkg:composer/laravel/framework@10.0'],
+    ['alpm namespace and name', 'pkg:alpm/Arch/Pacman@6.0', 'pkg:alpm/arch/pacman@6.0'],
+    ['apk namespace and name', 'pkg:apk/Alpine/Curl@7.0', 'pkg:apk/alpine/curl@7.0'],
+    ['brew tap and formula', 'pkg:brew/Homebrew/Core/SQLite@3.43.2', 'pkg:brew/homebrew/core/sqlite@3.43.2'],
+    ['bitnami name', 'pkg:bitnami/Wordpress@6.0', 'pkg:bitnami/wordpress@6.0'],
+    ['oci name and digest', 'pkg:oci/MyImage@sha256:ABC', 'pkg:oci/myimage@sha256:abc'],
+    ['otp name', 'pkg:otp/MyApp@1.0', 'pkg:otp/myapp@1.0'],
+    ['vscode-extension all components', 'pkg:vscode-extension/MS-Python/Python@2024.1.ABC', 'pkg:vscode-extension/ms-python/python@2024.1.abc'],
+    ['huggingface commit hash', 'pkg:huggingface/EleutherAI/gpt-neo-1.3B@AABBCC', 'pkg:huggingface/EleutherAI/gpt-neo-1.3B@aabbcc'],
+    ['mlflow name on Databricks', 'pkg:mlflow/CreditFraud@3?repository_url=https:%2F%2Fadb.azuredatabricks.net', 'pkg:mlflow/creditfraud@3?repository_url=https:%2F%2Fadb.azuredatabricks.net'],
+  ];
+  for (const [label, input, expected] of lowercased) {
+    it(`lowercases ${label}`, () => {
+      expect(PackageURL.parse(input).toString()).toBe(expected);
+    });
+  }
+
+  it('applies the same rules via the constructor', () => {
+    const npm = new PackageURL('npm', '@MyScope', 'MyPackage', '1.0.0', null, null);
+    expect(npm.namespace).toBe('@MyScope');
+    expect(npm.name).toBe('MyPackage');
+    const gh = new PackageURL('github', 'Package-URL', 'Purl-Spec', null, null, null);
+    expect(gh.toString()).toBe('pkg:github/package-url/purl-spec');
   });
 
-  it('still applies pypi underscore-to-dash normalization without lowercasing', () => {
-    const p = PackageURL.parse('pkg:pypi/My_Package@1.0');
-    expect(p.name).toBe('My-Package');
-  });
-
-  it('still lowercases the type identifier (separate spec rule)', () => {
+  it('lowercases the type identifier', () => {
     expect(PackageURL.parse('pkg:NPM/MyPackage').type).toBe('npm');
   });
 
-  it('still lowercases qualifier keys (separate spec rule)', () => {
-    const p = PackageURL.parse('pkg:npm/foo?Arch=x86&OS=linux');
-    expect(p.qualifiers).toEqual({ arch: 'x86', os: 'linux' });
+  it('lowercases qualifier keys when building', () => {
+    const p = new PackageURL('npm', null, 'foo', null, { Arch: 'x86' }, null);
+    expect(p.toString()).toBe('pkg:npm/foo?arch=x86');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 19. OPT-OUT: normalizeCase: false keeps namespace, name and version as given
+// ---------------------------------------------------------------------------
+describe('option: normalizeCase: false', () => {
+  const keep = { normalizeCase: false };
+
+  it('defaults to spec lowercasing', () => {
+    expect(PackageURL.parse('pkg:github/Package-URL/Purl-Spec@v1.0').toString())
+      .toBe('pkg:github/package-url/purl-spec@v1.0');
+  });
+
+  const inputs = [
+    'pkg:github/Package-URL/Purl-Spec@v1.0',
+    'pkg:composer/Laravel/Framework@10.0',
+    'pkg:vscode-extension/MS-Python/Python@2024.1.ABC',
+    'pkg:huggingface/EleutherAI/gpt-neo-1.3B@AABBCC',
+    'pkg:mlflow/CreditFraud@3?repository_url=https:%2F%2Fadb.azuredatabricks.net',
+  ];
+  for (const input of inputs) {
+    it(`parse keeps case: ${input}`, () => {
+      expect(PackageURL.parse(input, keep).toString()).toBe(input);
+    });
+  }
+
+  it('constructor keeps case', () => {
+    const p = new PackageURL('github', 'Package-URL', 'Purl-Spec', null, null, null, keep);
+    expect(p.namespace).toBe('Package-URL');
+    expect(p.name).toBe('Purl-Spec');
+  });
+
+  it('with*() copies keep the option', () => {
+    const p = PackageURL.parse('pkg:github/Package-URL/Purl-Spec@v1.0', keep);
+    expect(p.withVersion('V2').toString()).toBe('pkg:github/Package-URL/Purl-Spec@V2');
+    expect(p.withoutVersion().toString()).toBe('pkg:github/Package-URL/Purl-Spec');
+    expect(p.withQualifiers({ arch: 'x86' }).toString()).toBe('pkg:github/Package-URL/Purl-Spec@v1.0?arch=x86');
+  });
+
+  it('with*() copies of default instances still normalize', () => {
+    const p = PackageURL.parse('pkg:github/a/b@v1.0');
+    expect(p.withVersion('V2').toString()).toBe('pkg:github/a/b@V2');
+    expect(new PackageURL('github', 'A', 'B', null, null, null).toString()).toBe('pkg:github/a/b');
+  });
+
+  it('still applies PyPI separator normalization, without lowercasing', () => {
+    expect(PackageURL.parse('pkg:pypi/My.Package_Name@1.0', keep).toString()).toBe('pkg:pypi/My-Package-Name@1.0');
+  });
+
+  it('still validates: uppercase qualifier keys fail, namespace rules apply', () => {
+    expect(() => PackageURL.parse('pkg:gem/foo@1?Platform=java', keep)).toThrow(/lowercase/);
+    expect(() => PackageURL.parse('pkg:pypi/scope/foo@1.0', keep)).toThrow(/namespace/);
+  });
+
+  it('checks permitted characters case-insensitively for case-insensitive fields', () => {
+    const id = 'DLPNGALGNEFJEIEFHMPKLPFIOHADPGLK';
+    const p = PackageURL.parse(`pkg:chrome-extension/${id}`, keep);
+    expect(p.name).toBe(id);
+    expect(p.validate()).toBeNull();
+  });
+
+  it('tryParse, validateString and isValid accept the option', () => {
+    expect(tryParse('pkg:github/A/B', keep)!.toString()).toBe('pkg:github/A/B');
+    expect(validateString('pkg:github/A/B', keep)).toBeNull();
+    expect(isValid('pkg:github/A/B', keep)).toBe(true);
+  });
+
+  it('a non-object 7th argument is ignored (full normalization)', () => {
+    const p = new PackageURL('github', 'A', 'B', null, null, null, true as never);
+    expect(p.toString()).toBe('pkg:github/a/b');
   });
 });

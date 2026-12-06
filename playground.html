@@ -426,7 +426,7 @@ function showTypeInfo() {
   if (!def) { out.appendChild(el('div', { className: 'error-box', textContent: 'Unknown type' })); return; }
 
   const box = el('div', { className: 'type-info' });
-  const cs = (b) => b ? 'case-sensitive (spec)' : 'case-insensitive (spec)';
+  const cs = (b) => b ? 'case-sensitive' : 'case-insensitive (lowercased)';
 
   // Header
   const title = el('h3', { style: 'font-size:14px;margin-bottom:4px' });
@@ -438,7 +438,7 @@ function showTypeInfo() {
   // Note: clarify that case-sensitivity below is spec metadata, not library behavior
   box.appendChild(el('div', {
     style: 'font-size:11px;color:#8b949e;margin-bottom:12px;padding:6px 8px;background:#161b22;border-left:2px solid #58a6ff;border-radius:2px',
-    textContent: 'This library preserves the original case of all identifier components. Case-sensitivity below describes each ecosystem’s convention only.'
+    textContent: 'Case-insensitive fields are lowercased when parsing and building, as the type definition requires.'
   }));
 
   // Meta grid

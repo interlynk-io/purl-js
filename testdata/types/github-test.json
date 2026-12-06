@@ -1,43 +1,47 @@
 {
-  "$schema": "https://packageurl.org/schemas/purl-test.schema-0.1.json",
+  "$schema": "https://packageurl.org/purl-schemas/purl-test.schema-0.2.json",
   "tests": [
     {
-      "description": "github namespace and name preserve case. Roundtrip an input purl to canonical.",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_case_id": "github-001",
+      "description": "github namespace and name should be lowercased. Roundtrip an input purl to canonical.",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg:github/Package-url/purl-Spec@244fd47e07d1004f0aed9c",
-      "expected_output": "pkg:github/Package-url/purl-Spec@244fd47e07d1004f0aed9c",
+      "expected_output": "pkg:github/package-url/purl-spec@244fd47e07d1004f0aed9c",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
-      "description": "github namespace and name preserve case",
-      "test_group": "base",
+      "test_case_id": "github-002",
+      "description": "github namespace and name should be lowercased",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:github/Package-url/purl-Spec@244fd47e07d1004f0aed9c",
       "expected_output": {
         "type": "github",
-        "namespace": "Package-url",
-        "name": "purl-Spec",
+        "namespace": "package-url",
+        "name": "purl-spec",
         "version": "244fd47e07d1004f0aed9c",
         "qualifiers": null,
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
-      "description": "github lowercase canonical input roundtrips unchanged",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_case_id": "github-003",
+      "description": "github namespace and name should be lowercased. Roundtrip a canonical input to canonical output.",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:github/package-url/purl-spec@244fd47e07d1004f0aed9c",
       "expected_output": "pkg:github/package-url/purl-spec@244fd47e07d1004f0aed9c",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
-      "description": "github build from lowercase components",
-      "test_group": "base",
+      "test_case_id": "github-004",
+      "description": "github namespace and name should be lowercased",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "github",
@@ -49,11 +53,12 @@
       },
       "expected_output": "pkg:github/package-url/purl-spec@244fd47e07d1004f0aed9c",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "github-005",
       "description": "Parse test for PURL type: github",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:github/package-url/purl-spec@244fd47e07d1004",
       "expected_output": {
@@ -65,20 +70,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "github-006",
       "description": "Roundtrip test for PURL type: github",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:github/package-url/purl-spec@244fd47e07d1004",
       "expected_output": "pkg:github/package-url/purl-spec@244fd47e07d1004",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "github-007",
       "description": "Build test  for PURL type: github",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "github",
@@ -90,11 +97,12 @@
       },
       "expected_output": "pkg:github/package-url/purl-spec@244fd47e07d1004",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "github-008",
       "description": "Parse test for PURL type: github",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:github/package-url/purl-spec@244fd47e07d1004#everybody/loves/dogs",
       "expected_output": {
@@ -106,20 +114,22 @@
         "subpath": "everybody/loves/dogs"
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "github-009",
       "description": "Roundtrip test for PURL type: github",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:github/package-url/purl-spec@244fd47e07d1004#everybody/loves/dogs",
       "expected_output": "pkg:github/package-url/purl-spec@244fd47e07d1004#everybody/loves/dogs",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "github-010",
       "description": "Build test  for PURL type: github",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "github",
@@ -131,7 +141,7 @@
       },
       "expected_output": "pkg:github/package-url/purl-spec@244fd47e07d1004#everybody/loves/dogs",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     }
   ]
 }

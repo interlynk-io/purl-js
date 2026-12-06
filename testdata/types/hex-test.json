@@ -1,9 +1,10 @@
 {
-  "$schema": "https://packageurl.org/schemas/purl-test.schema-0.1.json",
+  "$schema": "https://packageurl.org/purl-schemas/purl-test.schema-0.2.json",
   "tests": [
     {
+      "test_case_id": "hex-001",
       "description": "Parse test for PURL type: hex",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:hex/jason@1.1.2",
       "expected_output": {
@@ -15,20 +16,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "hex-002",
       "description": "Roundtrip test for PURL type: hex",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:hex/jason@1.1.2",
       "expected_output": "pkg:hex/jason@1.1.2",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "hex-003",
       "description": "Build test  for PURL type: hex",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "hex",
@@ -40,11 +43,12 @@
       },
       "expected_output": "pkg:hex/jason@1.1.2",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "hex-004",
       "description": "Parse test for PURL type: hex",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:hex/acme/foo@2.3.",
       "expected_output": {
@@ -56,20 +60,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "hex-005",
       "description": "Roundtrip test for PURL type: hex",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:hex/acme/foo@2.3.",
       "expected_output": "pkg:hex/acme/foo@2.3.",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "hex-006",
       "description": "Build test  for PURL type: hex",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "hex",
@@ -81,11 +87,12 @@
       },
       "expected_output": "pkg:hex/acme/foo@2.3.",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "hex-007",
       "description": "Parse test for PURL type: hex",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:hex/phoenix_html@2.13.3#priv/static/phoenix_html.js",
       "expected_output": {
@@ -97,20 +104,22 @@
         "subpath": "priv/static/phoenix_html.js"
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "hex-008",
       "description": "Roundtrip test for PURL type: hex",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:hex/phoenix_html@2.13.3#priv/static/phoenix_html.js",
       "expected_output": "pkg:hex/phoenix_html@2.13.3#priv/static/phoenix_html.js",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "hex-009",
       "description": "Build test  for PURL type: hex",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "hex",
@@ -122,11 +131,12 @@
       },
       "expected_output": "pkg:hex/phoenix_html@2.13.3#priv/static/phoenix_html.js",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "hex-010",
       "description": "Parse test for PURL type: hex",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:hex/bar@1.2.3?repository_url=https://myrepo.example.com",
       "expected_output": {
@@ -140,20 +150,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "hex-011",
       "description": "Roundtrip test for PURL type: hex",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:hex/bar@1.2.3?repository_url=https://myrepo.example.com",
       "expected_output": "pkg:hex/bar@1.2.3?repository_url=https:%2F%2Fmyrepo.example.com",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "hex-012",
       "description": "Build test  for PURL type: hex",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "hex",
@@ -167,7 +179,7 @@
       },
       "expected_output": "pkg:hex/bar@1.2.3?repository_url=https:%2F%2Fmyrepo.example.com",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     }
   ]
 }

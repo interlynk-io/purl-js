@@ -1,4 +1,4 @@
-import { lookupType } from './types.js';
+import { lookupType, permittedRegExp } from './types.js';
 import type { PackageURL } from './packageurl.js';
 
 export interface FieldError {
@@ -130,6 +130,26 @@ export function validate(purl: PackageURL): ValidationError | null {
           message: `subpath is not allowed for type "${purl.type}"`,
         });
       }
+    }
+
+    // Permitted characters, when the type definition specifies them
+    const namePattern = typeDef.name.permittedCharacters;
+    const nameForCheck = typeDef.name.caseSensitive ? purl.name : purl.name?.toLowerCase();
+    if (namePattern && nameForCheck && !permittedRegExp(namePattern).test(nameForCheck)) {
+      errors.push({
+        field: 'name',
+        code: 'invalid_characters',
+        message: `name "${purl.name}" does not match the permitted characters for type "${purl.type}"`,
+      });
+    }
+    const versionPattern = typeDef.version.permittedCharacters;
+    const versionForCheck = typeDef.version.caseSensitive ? purl.version : purl.version?.toLowerCase();
+    if (versionPattern && versionForCheck && !permittedRegExp(versionPattern).test(versionForCheck)) {
+      errors.push({
+        field: 'version',
+        code: 'invalid_characters',
+        message: `version "${purl.version}" does not match the permitted characters for type "${purl.type}"`,
+      });
     }
 
     // CPAN: name must not contain ::

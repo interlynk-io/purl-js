@@ -4,13 +4,13 @@ A spec-compliant [Package URL (PURL)](https://github.com/package-url/purl-spec) 
 
 ## Features
 
-- **ECMA-427 compliant** — passes all 514 official [purl-spec](https://github.com/package-url/purl-spec/tree/main/tests) tests
-- **All 38 registered types** — full type-specific normalization and validation
+- **ECMA-427 compliant** — runs all 592 official [purl-spec](https://github.com/package-url/purl-spec/tree/main/tests) tests (7 skipped where upstream contradicts itself; see [Spec Compliance](#spec-compliance))
+- **All 42 registered types** — full type-specific normalization and validation
 - **Zero runtime dependencies** — only `typescript` and `vitest` as dev dependencies
 - **Immutable & type-safe** — frozen instances, null-prototype qualifiers, full TypeScript types
 - **Secure by default** — null byte rejection, input length limits, prototype pollution protection
 - **Fast** — 34M ops/sec for typical package name encoding (see [Performance](#performance))
-- **752 tests** — 514 spec + 210 ECMA-427 compliance + 28 security
+- **876 tests** — 592 spec + 256 ECMA-427 compliance + 28 security
 
 ## Installation
 
@@ -99,18 +99,33 @@ new PackageURL('docker', 'library', 'nginx', 'latest', { arch: 'amd64' }, null).
 The library automatically applies normalization rules per type:
 
 ```typescript
-// PyPI: underscores become dashes, name lowercased
-PackageURL.parse('pkg:pypi/My_Package@1.0').toString();
-// "pkg:pypi/my-package@1.0"
+// PyPI: name lowercased, runs of '-', '_' and '.' become a single '-'
+PackageURL.parse('pkg:pypi/My.Package_Name@1.0').toString();
+// "pkg:pypi/my-package-name@1.0"
 
-// npm: namespace and name lowercased
+// GitHub: namespace and name lowercased (case-insensitive in the type definition)
+PackageURL.parse('pkg:github/Package-URL/Purl-Spec@v1.0').toString();
+// "pkg:github/package-url/purl-spec@v1.0"
+
+// npm: case-sensitive per its type definition, so case is kept
 PackageURL.parse('pkg:npm/%40Angular/Core@16.0').toString();
-// "pkg:npm/%40angular/core@16.0"
+// "pkg:npm/%40Angular/Core@16.0"
 
 // Hugging Face: version (commit hash) lowercased
 PackageURL.parse('pkg:huggingface/google/bert-base-uncased@CD5EF3A3').toString();
 // "pkg:huggingface/google/bert-base-uncased@cd5ef3a3"
 ```
+
+#### Keeping the original case
+
+Tools that edit or display PURLs from existing data (for example an SBOM editor) may need to keep the original case, so that loading and saving a PURL doesn't change it. Pass `{ normalizeCase: false }`:
+
+```typescript
+PackageURL.parse('pkg:github/Package-URL/Purl-Spec@v1.0', { normalizeCase: false }).toString();
+// "pkg:github/Package-URL/Purl-Spec@v1.0"
+```
+
+This keeps namespace, name and version as given. Everything else still applies: validation, qualifier handling, encoding and PyPI separator normalization. `withVersion()`, `withoutVersion()` and `withQualifiers()` keep the option. The output may not be the spec's canonical form, so leave the default on when you need canonical PURLs, such as for matching or deduplication.
 
 ## API Reference
 
@@ -131,8 +146,8 @@ All instances are immutable. Properties are `readonly`.
 
 | Method | Description |
 | ------ | ----------- |
-| `PackageURL.parse(purl: string): PackageURL` | Parse a PURL string (right-to-left algorithm). Throws on invalid input. |
-| `new PackageURL(type, namespace, name, version, qualifiers, subpath)` | Build from components with type-specific normalization and validation. |
+| `PackageURL.parse(purl: string, options?: PackageURLOptions): PackageURL` | Parse a PURL string (right-to-left algorithm). Throws on invalid input. |
+| `new PackageURL(type, namespace, name, version, qualifiers, subpath, options?)` | Build from components with type-specific normalization and validation. |
 | `toString(): string` | Return the canonical PURL string. |
 
 #### Transformations
@@ -152,13 +167,15 @@ All instances are immutable. Properties are `readonly`.
 | `getQualifier(key: string): string \| undefined` | Get a single qualifier value. |
 | `validate(): ValidationError \| null` | Full spec validation including type-specific rules. |
 
+`PackageURLOptions`: `{ normalizeCase?: boolean }`, default `true`. See [Keeping the original case](#keeping-the-original-case).
+
 ### Utility Functions
 
 | Function | Description |
 | -------- | ----------- |
-| `tryParse(purl: string): PackageURL \| null` | Parse without throwing — returns `null` on failure. |
-| `isValid(purl: string): boolean` | Check if a string is a valid PURL. |
-| `validateString(purl: string): ValidationError \| null` | Parse + validate in one step. Returns error details or `null`. |
+| `tryParse(purl: string, options?): PackageURL \| null` | Parse without throwing — returns `null` on failure. |
+| `isValid(purl: string, options?): boolean` | Check if a string is a valid PURL. |
+| `validateString(purl: string, options?): ValidationError \| null` | Parse + validate in one step. Returns error details or `null`. |
 
 ### Type Registry
 
@@ -166,7 +183,7 @@ All instances are immutable. Properties are `readonly`.
 | -------- | ----------- |
 | `lookupType(type: string): TypeDefinition \| undefined` | Look up a registered type definition (returns frozen object). |
 | `registeredTypes(): string[]` | All registered type identifiers, sorted alphabetically. |
-| `registerType(def: TypeDefinition): void` | Register a custom type. Cannot override the 38 built-in spec types. |
+| `registerType(def: TypeDefinition): void` | Register a custom type. Cannot override the 42 built-in spec types. |
 
 ```typescript
 import { lookupType, registeredTypes, registerType } from '@interlynk-io/purl-js';
@@ -193,54 +210,60 @@ registerType({
 ## Supported Types
 
 <details>
-<summary>All 38 PURL types from the specification (click to expand)</summary>
+<summary>All 42 PURL types from the specification (click to expand)</summary>
 
 | Type | Description | Namespace |
 | ---- | ----------- | --------- |
-| `alpm` | Arch Linux packages | required |
+| `alpm` | Arch Linux package | required |
 | `apk` | APK-based packages | required |
 | `bazel` | Bazel modules | prohibited |
-| `bitbucket` | Bitbucket repos | required |
-| `bitnami` | Bitnami packages | prohibited |
-| `cargo` | Rust Cargo crates | prohibited |
-| `cocoapods` | CocoaPods | optional |
-| `composer` | PHP Composer | required |
-| `conan` | C/C++ Conan | optional |
-| `conda` | Conda packages | optional |
-| `cpan` | Perl CPAN | required |
-| `cran` | R packages | prohibited |
-| `deb` | Debian packages | required |
-| `docker` | Docker images | optional |
-| `gem` | Ruby gems | optional |
-| `generic` | Generic packages | optional |
-| `github` | GitHub repos | required |
-| `golang` | Go packages | required |
-| `hackage` | Haskell packages | optional |
-| `hex` | Hex packages | optional |
-| `huggingface` | Hugging Face models | required |
-| `julia` | Julia packages | prohibited |
-| `luarocks` | Lua packages | optional |
-| `maven` | Maven artifacts | required |
-| `mlflow` | MLflow models | prohibited |
-| `npm` | Node npm packages | optional |
-| `nuget` | .NET NuGet | prohibited |
-| `oci` | OCI images | prohibited |
-| `opam` | OCaml packages | optional |
-| `otp` | Erlang/OTP | prohibited |
-| `pub` | Dart/Flutter pub | optional |
-| `pypi` | Python packages | prohibited |
-| `qpkg` | QNX packages | optional |
-| `rpm` | RPM packages | required |
-| `swid` | ISO SWID tags | optional |
+| `bitbucket` | Bitbucket | required |
+| `bitnami` | Bitnami | prohibited |
+| `brew` | Homebrew | optional |
+| `cargo` | Cargo | prohibited |
+| `chrome-extension` | Chrome Browser Extensions | prohibited |
+| `cocoapods` | CocoaPods | prohibited |
+| `composer` | Composer | required |
+| `conan` | Conan C/C++ packages | optional |
+| `conda` | Conda | prohibited |
+| `cpan` | CPAN | optional |
+| `cran` | CRAN | prohibited |
+| `deb` | Debian package | required |
+| `docker` | Docker image | optional |
+| `gem` | RubyGems | prohibited |
+| `generic` | Generic Package | optional |
+| `git` | Git | required |
+| `github` | GitHub | required |
+| `golang` | Go package | required |
+| `hackage` | Haskell package | prohibited |
+| `hex` | Hex | optional |
+| `huggingface` | HuggingFace models | required |
+| `julia` | Julia Package | prohibited |
+| `luarocks` | LuaRocks | optional |
+| `maven` | Maven | required |
+| `mlflow` | MLflow | prohibited |
+| `npm` | Node NPM packages | optional |
+| `nuget` | NuGet | prohibited |
+| `oci` | OCI image | prohibited |
+| `opam` | Opam package | prohibited |
+| `otp` | BEAM/OTP Application | prohibited |
+| `pub` | Pub | prohibited |
+| `pypi` | PyPI | prohibited |
+| `qpkg` | QNX package | required |
+| `rpm` | RPM | required |
+| `swid` | Software Identification (SWID) Tag | optional |
 | `swift` | Swift packages | required |
-| `vscode-extension` | VS Code extensions | required |
-| `yocto` | Yocto recipes | required |
+| `vcpkg` | Vcpkg C/C++ packages | prohibited |
+| `vscode-extension` | VS Code Extension packages | required |
+| `yocto` | Yocto Project | optional |
 
 </details>
 
 ## Spec Compliance
 
-Fully compliant with [ECMA-427 / TC54](https://github.com/package-url/purl-spec). The test suite includes all 514 official spec tests sourced from the upstream [`package-url/purl-spec`](https://github.com/package-url/purl-spec/tree/main/tests) repository, plus a dedicated 210-test ECMA-427 compliance suite.
+Fully compliant with [ECMA-427 / TC54](https://github.com/package-url/purl-spec). The test suite runs all 592 official spec tests (purl-test schema 0.2) copied verbatim from the upstream [`package-url/purl-spec`](https://github.com/package-url/purl-spec/tree/main/tests) repository, plus a dedicated 256-test ECMA-427 compliance suite. The type registry mirrors the upstream [type definitions](https://github.com/package-url/purl-spec/tree/main/types).
+
+Seven upstream cases are skipped (listed with reasons in `test/spec.test.ts`): six expect uppercase qualifier keys such as `?Arch=` to be accepted and lowercased, which contradicts the required `gem-002`/`rpm-002` cases that expect parsing to fail (upstream [purl-spec#1027](https://github.com/package-url/purl-spec/issues/1027)); and `git-001` expects lowercasing although the `git` definition is case-sensitive.
 
 **Verified:**
 
@@ -248,10 +271,12 @@ Fully compliant with [ECMA-427 / TC54](https://github.com/package-url/purl-spec)
 - Percent-encoding (unreserved set `A-Za-z0-9.-_~:`, uppercase hex)
 - Checksum qualifier `%2C` encoding
 - Subpath `.`/`..` discard and `%2F` rejection
-- Qualifier key validation and duplicate rejection
+- Qualifier key validation (uppercase keys rejected on parse, lowercased on build) and duplicate rejection
 - Namespace `%2F` segment boundary protection
 - Scheme validation
-- Type-specific normalization (PyPI `_`→`-`, npm lowercase, Hugging Face version lowercase, MLflow conditional case)
+- Case normalization from each type definition (lowercase where marked case-insensitive), PyPI name normalization, MLflow conditional case
+- `permitted_characters` enforcement (e.g. `chrome-extension` IDs and versions)
+- `git` host/repository-path split (`pkg:git/codeberg.org/forgejo/forgejo`)
 - Namespace required/prohibited enforcement
 - Required qualifier enforcement (Julia `uuid`, SWID `tag_id`)
 - CPAN `::` rejection
@@ -315,7 +340,7 @@ npm install
 ### Tests
 
 ```bash
-npm test              # Run all 752 tests
+npm test              # Run all 876 tests
 npm run test:watch    # Watch mode
 npm run test:coverage # With coverage
 ```
@@ -347,7 +372,7 @@ Four tabs:
 - **Parse** — enter a PURL string, see parsed components and canonical form. Quick-try buttons for npm, maven, pypi, docker, golang, and oci.
 - **Build** — select a type, fill in components, add qualifiers dynamically. Namespace auto-disables for types that prohibit it.
 - **Validate** — green/red validation with detailed error cards (field, code, message). Quick-try buttons for common failures.
-- **Type Registry** — browse all 38 types with namespace/name/version rules, case sensitivity, qualifiers, and clickable examples.
+- **Type Registry** — browse all 42 types with namespace/name/version rules, case sensitivity, qualifiers, and clickable examples.
 
 ## License
 

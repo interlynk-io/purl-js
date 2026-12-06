@@ -1,18 +1,20 @@
 {
-  "$schema": "https://packageurl.org/schemas/purl-test.schema-0.1.json",
+  "$schema": "https://packageurl.org/purl-schemas/purl-test.schema-0.2.json",
   "tests": [
     {
+      "test_case_id": "composer-001",
       "description": "valid packagist purl",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:composer/guzzlehttp/promises@2.0.2",
       "expected_output": "pkg:composer/guzzlehttp/promises@2.0.2",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "composer-002",
       "description": "valid packagist purl",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:composer/guzzlehttp/promises@2.0.2",
       "expected_output": {
@@ -24,45 +26,49 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
-      "description": "composer names preserve case. Roundtrip an input purl to canonical.",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_case_id": "composer-003",
+      "description": "composer names are not case sensitive. Roundtrip an input purl to canonical.",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg:composer/Laravel/Laravel@5.5.0",
-      "expected_output": "pkg:composer/Laravel/Laravel@5.5.0",
+      "expected_output": "pkg:composer/laravel/laravel@5.5.0",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
-      "description": "composer names preserve case",
-      "test_group": "base",
+      "test_case_id": "composer-004",
+      "description": "composer names are not case sensitive",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:composer/Laravel/Laravel@5.5.0",
       "expected_output": {
         "type": "composer",
-        "namespace": "Laravel",
-        "name": "Laravel",
+        "namespace": "laravel",
+        "name": "laravel",
         "version": "5.5.0",
         "qualifiers": null,
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
-      "description": "composer lowercase canonical input roundtrips unchanged",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_case_id": "composer-005",
+      "description": "composer names are not case sensitive. Roundtrip a canonical input to canonical output.",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:composer/laravel/laravel@5.5.0",
       "expected_output": "pkg:composer/laravel/laravel@5.5.0",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
-      "description": "composer build from lowercase components",
-      "test_group": "base",
+      "test_case_id": "composer-006",
+      "description": "composer names are not case sensitive",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "composer",
@@ -74,11 +80,12 @@
       },
       "expected_output": "pkg:composer/laravel/laravel@5.5.0",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "composer-007",
       "description": "Parse test for PURL type: composer",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:composer/laravel/laravel@5.5.0",
       "expected_output": {
@@ -90,20 +97,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "composer-008",
       "description": "Roundtrip test for PURL type: composer",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:composer/laravel/laravel@5.5.0",
       "expected_output": "pkg:composer/laravel/laravel@5.5.0",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "composer-009",
       "description": "Build test  for PURL type: composer",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "composer",
@@ -115,7 +124,7 @@
       },
       "expected_output": "pkg:composer/laravel/laravel@5.5.0",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     }
   ]
 }

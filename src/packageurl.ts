@@ -1,5 +1,5 @@
 import { percentEncode, percentDecode } from './encode.js';
-import { lookupType } from './types.js';
+import { lookupType, permittedRegExp } from './types.js';
 import { validate, ValidationError } from './validate.js';
 import type { FieldError } from './validate.js';
 
@@ -24,6 +24,31 @@ const TYPE_RE = /^[a-zA-Z][a-zA-Z0-9.+-]*$/;
  */
 const INTERNAL = Symbol('PackageURL.internal');
 
+export interface PackageURLOptions {
+  /**
+   * Lowercase the fields a type definition marks case-insensitive, as
+   * ECMA-427 and the purl-spec tests require. Default: true.
+   *
+   * Set to false to keep namespace, name and version exactly as given, for
+   * tools that edit or display PURLs from existing data and must not change
+   * them. Everything else (validation, qualifier handling, encoding, PyPI
+   * separator normalization) still applies. Output may then differ from the
+   * spec's canonical form.
+   */
+  normalizeCase?: boolean;
+}
+
+/** Instances created with normalizeCase: false; their with*() copies keep it. */
+const caseKept = new WeakSet<PackageURL>();
+
+function wantsNormalizeCase(options: unknown): boolean {
+  return !(
+    options !== null &&
+    typeof options === 'object' &&
+    (options as PackageURLOptions).normalizeCase === false
+  );
+}
+
 export class PackageURL {
   readonly type: string;
   readonly namespace: string | null;
@@ -39,11 +64,15 @@ export class PackageURL {
     version: string | null,
     qualifiers: Qualifiers | null,
     subpath: string | null,
+    options?: PackageURLOptions,
     /** @internal Module-private token — external callers must omit this parameter. */
     _internal?: symbol
   ) {
     if (!type) throw new Error('type is required');
     if (!name) throw new Error('name is required');
+
+    const normalizeCase = wantsNormalizeCase(options);
+    if (!normalizeCase) caseKept.add(this);
 
     if (_internal === INTERNAL) {
       // Trusted internal path (from parse, which already validated/normalized).
@@ -93,17 +122,17 @@ export class PackageURL {
         }
       }
 
-      this.namespace = normalizeNamespace(namespace);
-      this.name = normalizeName(this.type, name);
-      this.version = normalizeVersion(version);
       this.qualifiers = normalizeQualifiers(qualifiers);
+      this.namespace = normalizeNamespace(this.type, namespace, normalizeCase);
+      this.name = normalizeName(this.type, name, this.qualifiers, normalizeCase);
+      this.version = normalizeVersion(this.type, version, normalizeCase);
       this.subpath = normalizeSubpath(subpath);
 
       // Freeze qualifiers to prevent post-construction mutation
       if (this.qualifiers) Object.freeze(this.qualifiers);
 
       // Type-specific validation for build
-      enforceTypeRules(this.type, this.namespace, this.name, this.qualifiers);
+      enforceTypeRules(this.type, this.namespace, this.name, this.version, this.qualifiers);
     }
   }
 
@@ -111,7 +140,7 @@ export class PackageURL {
    * Parse a PURL string into a PackageURL.
    * Follows the spec's right-to-left parsing algorithm.
    */
-  static parse(purl: string): PackageURL {
+  static parse(purl: string, options?: PackageURLOptions): PackageURL {
     if (!purl || typeof purl !== 'string') {
       throw new Error('purl string is required');
     }
@@ -224,14 +253,23 @@ export class PackageURL {
       throw new Error('name is required and cannot be empty');
     }
 
+    // git: the namespace is the host (first segment); the name is the
+    // repository path on that host, which may itself contain '/'.
+    if (type === 'git' && namespace && namespace.includes('/')) {
+      const firstSlash = namespace.indexOf('/');
+      name = namespace.substring(firstSlash + 1) + '/' + name;
+      namespace = namespace.substring(0, firstSlash);
+    }
+
     // Apply type-specific normalization
     const normalizedType = type.toLowerCase();
-    const normalizedName = normalizeName(normalizedType, name);
-    const normalizedNamespace = normalizeNamespace(namespace);
-    const normalizedVersion = normalizeVersion(version);
+    const normalizeCase = wantsNormalizeCase(options);
+    const normalizedName = normalizeName(normalizedType, name, qualifiers, normalizeCase);
+    const normalizedNamespace = normalizeNamespace(normalizedType, namespace, normalizeCase);
+    const normalizedVersion = normalizeVersion(normalizedType, version, normalizeCase);
 
     // Enforce type-specific rules
-    enforceTypeRules(normalizedType, normalizedNamespace, normalizedName, qualifiers);
+    enforceTypeRules(normalizedType, normalizedNamespace, normalizedName, normalizedVersion, qualifiers);
 
     return new PackageURL(
       normalizedType,
@@ -240,6 +278,7 @@ export class PackageURL {
       normalizedVersion,
       qualifiers,
       subpath,
+      options,
       INTERNAL
     );
   }
@@ -256,7 +295,10 @@ export class PackageURL {
       result += '/';
     }
 
-    result += percentEncode(this.name);
+    result +=
+      this.type === 'git'
+        ? this.name.split('/').filter((s) => s !== '').map((s) => percentEncode(s)).join('/')
+        : percentEncode(this.name);
 
     if (this.version !== null && this.version !== '') {
       result += '@' + percentEncode(this.version);
@@ -294,21 +336,26 @@ export class PackageURL {
    */
   withVersion(version: string): PackageURL {
     if (!version) throw new Error('version is required; use withoutVersion() to remove version');
-    return new PackageURL(this.type, this.namespace, this.name, version, this.qualifiers, this.subpath);
+    return new PackageURL(this.type, this.namespace, this.name, version, this.qualifiers, this.subpath, this.options());
   }
 
   /**
    * Return a new PackageURL without version.
    */
   withoutVersion(): PackageURL {
-    return new PackageURL(this.type, this.namespace, this.name, null, this.qualifiers, this.subpath);
+    return new PackageURL(this.type, this.namespace, this.name, null, this.qualifiers, this.subpath, this.options());
   }
 
   /**
    * Return a new PackageURL with replaced qualifiers.
    */
   withQualifiers(qualifiers: Qualifiers): PackageURL {
-    return new PackageURL(this.type, this.namespace, this.name, this.version, qualifiers, this.subpath);
+    return new PackageURL(this.type, this.namespace, this.name, this.version, qualifiers, this.subpath, this.options());
+  }
+
+  /** Options to carry into derived instances. */
+  private options(): PackageURLOptions | undefined {
+    return caseKept.has(this) ? { normalizeCase: false } : undefined;
   }
 
   /**
@@ -346,6 +393,7 @@ function enforceTypeRules(
   type: string,
   namespace: string | null,
   name: string,
+  version: string | null,
   qualifiers: Qualifiers | null
 ): void {
   const typeDef = lookupType(type);
@@ -356,6 +404,19 @@ function enforceTypeRules(
   }
   if (typeDef.namespace.requirement === 'prohibited' && namespace) {
     throw new Error(`namespace is not allowed for type "${type}"`);
+  }
+
+  const namePattern = typeDef.name.permittedCharacters;
+  if (namePattern && !permittedRegExp(namePattern).test(typeDef.name.caseSensitive ? name : name.toLowerCase())) {
+    throw new Error(`name "${truncate(name)}" does not match the permitted characters for type "${type}"`);
+  }
+  const versionPattern = typeDef.version.permittedCharacters;
+  if (
+    version &&
+    versionPattern &&
+    !permittedRegExp(versionPattern).test(typeDef.version.caseSensitive ? version : version.toLowerCase())
+  ) {
+    throw new Error(`version "${truncate(version)}" does not match the permitted characters for type "${type}"`);
   }
 
   // CPAN: name must not contain ::
@@ -384,20 +445,43 @@ function enforceTypeRules(
 
 // ---- Normalization helpers ----
 
-function normalizeName(type: string, name: string): string {
-  // PyPI: _ and - are equivalent separators; canonicalize to -
+function normalizeName(
+  type: string,
+  name: string,
+  qualifiers: Qualifiers | null,
+  normalizeCase: boolean
+): string {
+  // PyPI: lowercase, and collapse runs of '-', '_' and '.' into a single '-'
+  // (PEP 503 name normalization, as required by the pypi type definition).
   if (type === 'pypi') {
-    return name.replace(/_/g, '-');
+    const separated = name.replace(/[-_.]+/g, '-');
+    return normalizeCase ? separated.toLowerCase() : separated;
   }
-  return name;
+  if (!normalizeCase) return name;
+
+  // MLflow: case sensitivity depends on the backing registry. Databricks is
+  // case-insensitive (lowercase); Azure ML and others are case-sensitive.
+  if (type === 'mlflow') {
+    const repoUrl = qualifiers?.['repository_url'] ?? '';
+    return repoUrl.toLowerCase().includes('databricks') ? name.toLowerCase() : name;
+  }
+
+  const typeDef = lookupType(type);
+  return typeDef && !typeDef.name.caseSensitive ? name.toLowerCase() : name;
 }
 
-function normalizeNamespace(namespace: string | null): string | null {
-  return namespace || null;
+function normalizeNamespace(type: string, namespace: string | null, normalizeCase: boolean): string | null {
+  if (!namespace) return null;
+  if (!normalizeCase) return namespace;
+  const typeDef = lookupType(type);
+  return typeDef && !typeDef.namespace.caseSensitive ? namespace.toLowerCase() : namespace;
 }
 
-function normalizeVersion(version: string | null): string | null {
-  return version || null;
+function normalizeVersion(type: string, version: string | null, normalizeCase: boolean): string | null {
+  if (!version) return null;
+  if (!normalizeCase) return version;
+  const typeDef = lookupType(type);
+  return typeDef && !typeDef.version.caseSensitive ? version.toLowerCase() : version;
 }
 
 function normalizeQualifiers(qualifiers: Qualifiers | null): Qualifiers | null {
@@ -443,12 +527,17 @@ function parseQualifiers(raw: string): Qualifiers | null {
   for (const pair of pairs) {
     const eqIdx = pair.indexOf('=');
     if (eqIdx === -1) continue;
-    const key = pair.substring(0, eqIdx).toLowerCase();
+    const key = pair.substring(0, eqIdx);
     const value = percentDecode(pair.substring(eqIdx + 1));
 
-    // Validate key format
+    // Validate key format. A key in a PURL string must already be lowercase:
+    // purl-spec tests require parse to fail on e.g. "?Arch=i386".
     if (!QUALIFIER_KEY_RE.test(key)) {
-      throw new Error(`invalid qualifier key "${truncate(key)}"`);
+      throw new Error(
+        key !== key.toLowerCase() && QUALIFIER_KEY_RE.test(key.toLowerCase())
+          ? `qualifier key "${truncate(key)}" must be lowercase`
+          : `invalid qualifier key "${truncate(key)}"`
+      );
     }
 
     if (value !== '') {
@@ -487,9 +576,9 @@ function rejectOverlong(s: string, field: string): void {
 /**
  * Parse a PURL string, returning null instead of throwing on failure.
  */
-export function tryParse(purl: string): PackageURL | null {
+export function tryParse(purl: string, options?: PackageURLOptions): PackageURL | null {
   try {
-    return PackageURL.parse(purl);
+    return PackageURL.parse(purl, options);
   } catch {
     return null;
   }
@@ -498,9 +587,9 @@ export function tryParse(purl: string): PackageURL | null {
 /**
  * Validate a PURL string. Returns null if valid, or an error.
  */
-export function validateString(purl: string): ValidationError | null {
+export function validateString(purl: string, options?: PackageURLOptions): ValidationError | null {
   try {
-    const p = PackageURL.parse(purl);
+    const p = PackageURL.parse(purl, options);
     return validate(p);
   } catch (e) {
     return new ValidationError([
@@ -516,6 +605,6 @@ export function validateString(purl: string): ValidationError | null {
 /**
  * Check if a string is a valid PURL.
  */
-export function isValid(purl: string): boolean {
-  return validateString(purl) === null;
+export function isValid(purl: string, options?: PackageURLOptions): boolean {
+  return validateString(purl, options) === null;
 }

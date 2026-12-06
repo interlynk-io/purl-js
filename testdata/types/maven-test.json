@@ -1,18 +1,20 @@
 {
-  "$schema": "https://packageurl.org/schemas/purl-test.schema-0.1.json",
+  "$schema": "https://packageurl.org/purl-schemas/purl-test.schema-0.2.json",
   "tests": [
     {
+      "test_case_id": "maven-001",
       "description": "valid maven purl. Roundtrip an input purl to canonical.",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg:maven/org.apache.commons/io@1.3.4",
       "expected_output": "pkg:maven/org.apache.commons/io@1.3.4",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-002",
       "description": "valid maven purl",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:maven/org.apache.commons/io@1.3.4",
       "expected_output": {
@@ -24,20 +26,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-003",
       "description": "valid maven purl. Roundtrip a canonical input to canonical output.",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/org.apache.commons/io@1.3.4",
       "expected_output": "pkg:maven/org.apache.commons/io@1.3.4",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-004",
       "description": "valid maven purl",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -49,20 +53,22 @@
       },
       "expected_output": "pkg:maven/org.apache.commons/io@1.3.4",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-005",
       "description": "basic valid maven purl without version. Roundtrip an input purl to canonical.",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg:maven/org.apache.commons/io",
       "expected_output": "pkg:maven/org.apache.commons/io",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-006",
       "description": "basic valid maven purl without version",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:maven/org.apache.commons/io",
       "expected_output": {
@@ -74,20 +80,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-007",
       "description": "basic valid maven purl without version. Roundtrip a canonical input to canonical output.",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/org.apache.commons/io",
       "expected_output": "pkg:maven/org.apache.commons/io",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-008",
       "description": "basic valid maven purl without version",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -99,20 +107,22 @@
       },
       "expected_output": "pkg:maven/org.apache.commons/io",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-009",
       "description": "maven often uses qualifiers. Roundtrip an input purl to canonical using mixedcase type",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg:Maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources&repositorY_url=https://repo.spring.io/release",
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources&repository_url=https:%2F%2Frepo.spring.io%2Frelease",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-010",
       "description": "maven often uses qualifiers here mixedcase type",
-      "test_group": "advanced",
+      "test_group": "recommended",
       "test_type": "parse",
       "input": "pkg:Maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources&repositorY_url=https://repo.spring.io/release",
       "expected_output": {
@@ -127,20 +137,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-011",
       "description": "maven often uses qualifiers. Roundtrip a canonical input to canonical output.",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources&repository_url=repo.spring.io/release",
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources&repository_url=repo.spring.io%2Frelease",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-012",
       "description": "maven often uses qualifiers",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -155,20 +167,22 @@
       },
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources&repository_url=repo.spring.io%2Frelease",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-013",
       "description": "maven pom reference. Roundtrip an input purl to canonical.",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg:Maven/org.apache.xmlgraphics/batik-anim@1.9.1?type=pom&repositorY_url=repo.spring.io/release",
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?repository_url=repo.spring.io%2Frelease&type=pom",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-014",
       "description": "maven pom reference",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:Maven/org.apache.xmlgraphics/batik-anim@1.9.1?type=pom&repositorY_url=repo.spring.io/release",
       "expected_output": {
@@ -183,20 +197,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-015",
       "description": "maven pom reference. Roundtrip a canonical input to canonical output.",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?type=war&repository_url=https://repo.spring.io/release",
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?repository_url=https:%2F%2Frepo.spring.io%2Frelease&type=war",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-016",
       "description": "maven pom reference",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -211,20 +227,22 @@
       },
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=foo&repository_url=repo.spring.io%2Frelease",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-017",
       "description": "maven can come with a type qualifier. Roundtrip an input purl to canonical.",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg:Maven/net.sf.jacob-project/jacob@1.14.3?classifier=x86&type=dll",
       "expected_output": "pkg:maven/net.sf.jacob-project/jacob@1.14.3?classifier=x86&type=dll",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-018",
       "description": "maven can come with a type qualifier",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:Maven/net.sf.jacob-project/jacob@1.14.3?classifier=x86&type=dll",
       "expected_output": {
@@ -239,20 +257,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-019",
       "description": "maven can come with a type qualifier. Roundtrip a canonical input to canonical output.",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/net.sf.jacob-project/jacob@1.14.3?classifier=x86&type=dll",
       "expected_output": "pkg:maven/net.sf.jacob-project/jacob@1.14.3?classifier=x86&type=dll",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-020",
       "description": "maven can come with a type qualifier",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -267,20 +287,22 @@
       },
       "expected_output": "pkg:maven/net.sf.jacob-project/jacob@1.14.3?classifier=x86&type=dll",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-021",
       "description": "slash / after type is not significant. Roundtrip an input purl to canonical.",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg:/maven/org.apache.commons/io",
       "expected_output": "pkg:maven/org.apache.commons/io",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-022",
       "description": "slash / after type is not significant",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:/maven/org.apache.commons/io",
       "expected_output": {
@@ -292,20 +314,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-023",
       "description": "slash / after type is not significant. Roundtrip a canonical input to canonical output.",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/org.apache.commons/io",
       "expected_output": "pkg:maven/org.apache.commons/io",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-024",
       "description": "slash / after type is not significant",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -317,20 +341,22 @@
       },
       "expected_output": "pkg:maven/org.apache.commons/io",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-025",
       "description": "double slash // after type is not significant. Roundtrip an input purl to canonical.",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg://maven/org.apache.commons/io",
       "expected_output": "pkg:maven/org.apache.commons/io",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-026",
       "description": "double slash // after type is not significant",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg://maven/org.apache.commons/io",
       "expected_output": {
@@ -342,20 +368,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-027",
       "description": "double slash // after type is not significant. Roundtrip a canonical input to canonical output.",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/org.apache.commons/io",
       "expected_output": "pkg:maven/org.apache.commons/io",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-028",
       "description": "double slash // after type is not significant",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -367,20 +395,22 @@
       },
       "expected_output": "pkg:maven/org.apache.commons/io",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-029",
       "description": "slash /// after type is not significant. Roundtrip an input purl to canonical.",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg:///maven/org.apache.commons/io",
       "expected_output": "pkg:maven/org.apache.commons/io",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-030",
       "description": "slash /// after type is not significant",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:///maven/org.apache.commons/io",
       "expected_output": {
@@ -392,20 +422,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-031",
       "description": "slash /// after type is not significant. Roundtrip a canonical input to canonical output.",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/org.apache.commons/io",
       "expected_output": "pkg:maven/org.apache.commons/io",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-032",
       "description": "slash /// after type is not significant",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -417,20 +449,22 @@
       },
       "expected_output": "pkg:maven/org.apache.commons/io",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-033",
       "description": "valid maven purl with case sensitive namespace and name. Roundtrip an input purl to canonical.",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg:maven/HTTPClient/HTTPClient@0.3-3",
       "expected_output": "pkg:maven/HTTPClient/HTTPClient@0.3-3",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-034",
       "description": "valid maven purl with case sensitive namespace and name",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:maven/HTTPClient/HTTPClient@0.3-3",
       "expected_output": {
@@ -442,20 +476,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-035",
       "description": "valid maven purl with case sensitive namespace and name. Roundtrip a canonical input to canonical output.",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/HTTPClient/HTTPClient@0.3-3",
       "expected_output": "pkg:maven/HTTPClient/HTTPClient@0.3-3",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-036",
       "description": "valid maven purl with case sensitive namespace and name",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -467,20 +503,22 @@
       },
       "expected_output": "pkg:maven/HTTPClient/HTTPClient@0.3-3",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-037",
       "description": "valid maven purl containing a space in the version and qualifier. Roundtrip an input purl to canonical.",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg:maven/mygroup/myartifact@1.0.0%20Final?mykey=my%20value",
       "expected_output": "pkg:maven/mygroup/myartifact@1.0.0%20Final?mykey=my%20value",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-038",
       "description": "valid maven purl containing a space in the version and qualifier",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:maven/mygroup/myartifact@1.0.0%20Final?mykey=my%20value",
       "expected_output": {
@@ -494,20 +532,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-039",
       "description": "valid maven purl containing a space in the version and qualifier. Roundtrip a canonical input to canonical output.",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/mygroup/myartifact@1.0.0%20Final?mykey=my%20value",
       "expected_output": "pkg:maven/mygroup/myartifact@1.0.0%20Final?mykey=my%20value",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-040",
       "description": "valid maven purl containing a space in the version and qualifier",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -521,11 +561,12 @@
       },
       "expected_output": "pkg:maven/mygroup/myartifact@1.0.0%20Final?mykey=my%20value",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-041",
       "description": "Parse test for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1",
       "expected_output": {
@@ -537,20 +578,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-042",
       "description": "Roundtrip test for PURL type: maven",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1",
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-043",
       "description": "Build test  for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -562,11 +605,12 @@
       },
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-044",
       "description": "Parse test for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?type=pom",
       "expected_output": {
@@ -580,20 +624,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-045",
       "description": "Roundtrip test for PURL type: maven",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?type=pom",
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?type=pom",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-046",
       "description": "Build test  for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -607,11 +653,12 @@
       },
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?type=pom",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-047",
       "description": "Parse test for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources",
       "expected_output": {
@@ -625,20 +672,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-048",
       "description": "Roundtrip test for PURL type: maven",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources",
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-049",
       "description": "Build test  for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -652,11 +701,12 @@
       },
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-050",
       "description": "Parse test for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?type=zip&classifier=dist",
       "expected_output": {
@@ -671,20 +721,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-051",
       "description": "Roundtrip test for PURL type: maven",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?type=zip&classifier=dist",
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=dist&type=zip",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-052",
       "description": "Build test  for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -699,11 +751,12 @@
       },
       "expected_output": "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=dist&type=zip",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-053",
       "description": "Parse test for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:maven/net.sf.jacob-projec/jacob@1.14.3?classifier=x86&type=dll",
       "expected_output": {
@@ -718,20 +771,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-054",
       "description": "Roundtrip test for PURL type: maven",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/net.sf.jacob-projec/jacob@1.14.3?classifier=x86&type=dll",
       "expected_output": "pkg:maven/net.sf.jacob-projec/jacob@1.14.3?classifier=x86&type=dll",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-055",
       "description": "Build test  for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -746,11 +801,12 @@
       },
       "expected_output": "pkg:maven/net.sf.jacob-projec/jacob@1.14.3?classifier=x86&type=dll",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-056",
       "description": "Parse test for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:maven/net.sf.jacob-projec/jacob@1.14.3?classifier=x64&type=dll",
       "expected_output": {
@@ -765,20 +821,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-057",
       "description": "Roundtrip test for PURL type: maven",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/net.sf.jacob-projec/jacob@1.14.3?classifier=x64&type=dll",
       "expected_output": "pkg:maven/net.sf.jacob-projec/jacob@1.14.3?classifier=x64&type=dll",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-058",
       "description": "Build test  for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -793,11 +851,12 @@
       },
       "expected_output": "pkg:maven/net.sf.jacob-projec/jacob@1.14.3?classifier=x64&type=dll",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-059",
       "description": "Parse test for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:maven/groovy/groovy@1.0?repository_url=https://maven.google.com",
       "expected_output": {
@@ -811,20 +870,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-060",
       "description": "Roundtrip test for PURL type: maven",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:maven/groovy/groovy@1.0?repository_url=https://maven.google.com",
       "expected_output": "pkg:maven/groovy/groovy@1.0?repository_url=https:%2F%2Fmaven.google.com",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "maven-061",
       "description": "Build test  for PURL type: maven",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "maven",
@@ -838,7 +899,7 @@
       },
       "expected_output": "pkg:maven/groovy/groovy@1.0?repository_url=https:%2F%2Fmaven.google.com",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     }
   ]
 }
