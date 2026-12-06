@@ -1,5 +1,5 @@
 import { percentEncode, percentDecode } from './encode.js';
-import { lookupType } from './types.js';
+import { lookupType, permittedRegExp } from './types.js';
 import { validate, ValidationError } from './validate.js';
 import type { FieldError } from './validate.js';
 
@@ -93,17 +93,17 @@ export class PackageURL {
         }
       }
 
-      this.namespace = normalizeNamespace(namespace);
-      this.name = normalizeName(this.type, name);
-      this.version = normalizeVersion(version);
       this.qualifiers = normalizeQualifiers(qualifiers);
+      this.namespace = normalizeNamespace(this.type, namespace);
+      this.name = normalizeName(this.type, name, this.qualifiers);
+      this.version = normalizeVersion(this.type, version);
       this.subpath = normalizeSubpath(subpath);
 
       // Freeze qualifiers to prevent post-construction mutation
       if (this.qualifiers) Object.freeze(this.qualifiers);
 
       // Type-specific validation for build
-      enforceTypeRules(this.type, this.namespace, this.name, this.qualifiers);
+      enforceTypeRules(this.type, this.namespace, this.name, this.version, this.qualifiers);
     }
   }
 
@@ -224,14 +224,22 @@ export class PackageURL {
       throw new Error('name is required and cannot be empty');
     }
 
+    // git: the namespace is the host (first segment); the name is the
+    // repository path on that host, which may itself contain '/'.
+    if (type === 'git' && namespace && namespace.includes('/')) {
+      const firstSlash = namespace.indexOf('/');
+      name = namespace.substring(firstSlash + 1) + '/' + name;
+      namespace = namespace.substring(0, firstSlash);
+    }
+
     // Apply type-specific normalization
     const normalizedType = type.toLowerCase();
-    const normalizedName = normalizeName(normalizedType, name);
-    const normalizedNamespace = normalizeNamespace(namespace);
-    const normalizedVersion = normalizeVersion(version);
+    const normalizedName = normalizeName(normalizedType, name, qualifiers);
+    const normalizedNamespace = normalizeNamespace(normalizedType, namespace);
+    const normalizedVersion = normalizeVersion(normalizedType, version);
 
     // Enforce type-specific rules
-    enforceTypeRules(normalizedType, normalizedNamespace, normalizedName, qualifiers);
+    enforceTypeRules(normalizedType, normalizedNamespace, normalizedName, normalizedVersion, qualifiers);
 
     return new PackageURL(
       normalizedType,
@@ -256,7 +264,10 @@ export class PackageURL {
       result += '/';
     }
 
-    result += percentEncode(this.name);
+    result +=
+      this.type === 'git'
+        ? this.name.split('/').filter((s) => s !== '').map((s) => percentEncode(s)).join('/')
+        : percentEncode(this.name);
 
     if (this.version !== null && this.version !== '') {
       result += '@' + percentEncode(this.version);
@@ -346,6 +357,7 @@ function enforceTypeRules(
   type: string,
   namespace: string | null,
   name: string,
+  version: string | null,
   qualifiers: Qualifiers | null
 ): void {
   const typeDef = lookupType(type);
@@ -356,6 +368,15 @@ function enforceTypeRules(
   }
   if (typeDef.namespace.requirement === 'prohibited' && namespace) {
     throw new Error(`namespace is not allowed for type "${type}"`);
+  }
+
+  const namePattern = typeDef.name.permittedCharacters;
+  if (namePattern && !permittedRegExp(namePattern).test(name)) {
+    throw new Error(`name "${truncate(name)}" does not match the permitted characters for type "${type}"`);
+  }
+  const versionPattern = typeDef.version.permittedCharacters;
+  if (version && versionPattern && !permittedRegExp(versionPattern).test(version)) {
+    throw new Error(`version "${truncate(version)}" does not match the permitted characters for type "${type}"`);
   }
 
   // CPAN: name must not contain ::
@@ -384,20 +405,34 @@ function enforceTypeRules(
 
 // ---- Normalization helpers ----
 
-function normalizeName(type: string, name: string): string {
-  // PyPI: _ and - are equivalent separators; canonicalize to -
+function normalizeName(type: string, name: string, qualifiers: Qualifiers | null): string {
+  // PyPI: lowercase, and collapse runs of '-', '_' and '.' into a single '-'
+  // (PEP 503 name normalization, as required by the pypi type definition).
   if (type === 'pypi') {
-    return name.replace(/_/g, '-');
+    return name.toLowerCase().replace(/[-_.]+/g, '-');
   }
-  return name;
+
+  // MLflow: case sensitivity depends on the backing registry. Databricks is
+  // case-insensitive (lowercase); Azure ML and others are case-sensitive.
+  if (type === 'mlflow') {
+    const repoUrl = qualifiers?.['repository_url'] ?? '';
+    return repoUrl.toLowerCase().includes('databricks') ? name.toLowerCase() : name;
+  }
+
+  const typeDef = lookupType(type);
+  return typeDef && !typeDef.name.caseSensitive ? name.toLowerCase() : name;
 }
 
-function normalizeNamespace(namespace: string | null): string | null {
-  return namespace || null;
+function normalizeNamespace(type: string, namespace: string | null): string | null {
+  if (!namespace) return null;
+  const typeDef = lookupType(type);
+  return typeDef && !typeDef.namespace.caseSensitive ? namespace.toLowerCase() : namespace;
 }
 
-function normalizeVersion(version: string | null): string | null {
-  return version || null;
+function normalizeVersion(type: string, version: string | null): string | null {
+  if (!version) return null;
+  const typeDef = lookupType(type);
+  return typeDef && !typeDef.version.caseSensitive ? version.toLowerCase() : version;
 }
 
 function normalizeQualifiers(qualifiers: Qualifiers | null): Qualifiers | null {
@@ -443,12 +478,17 @@ function parseQualifiers(raw: string): Qualifiers | null {
   for (const pair of pairs) {
     const eqIdx = pair.indexOf('=');
     if (eqIdx === -1) continue;
-    const key = pair.substring(0, eqIdx).toLowerCase();
+    const key = pair.substring(0, eqIdx);
     const value = percentDecode(pair.substring(eqIdx + 1));
 
-    // Validate key format
+    // Validate key format. A key in a PURL string must already be lowercase:
+    // purl-spec tests require parse to fail on e.g. "?Arch=i386".
     if (!QUALIFIER_KEY_RE.test(key)) {
-      throw new Error(`invalid qualifier key "${truncate(key)}"`);
+      throw new Error(
+        key !== key.toLowerCase() && QUALIFIER_KEY_RE.test(key.toLowerCase())
+          ? `qualifier key "${truncate(key)}" must be lowercase`
+          : `invalid qualifier key "${truncate(key)}"`
+      );
     }
 
     if (value !== '') {

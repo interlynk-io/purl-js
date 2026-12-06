@@ -1,18 +1,20 @@
 {
-  "$schema": "https://packageurl.org/schemas/purl-test.schema-0.1.json",
+  "$schema": "https://packageurl.org/purl-schemas/purl-test.schema-0.2.json",
   "tests": [
     {
+      "test_case_id": "cran-001",
       "description": "valid cran purl. Roundtrip an input purl to canonical.",
-      "test_group": "advanced",
-      "test_type": "roundtrip",
+      "test_group": "recommended",
+      "test_type": "validate",
       "input": "pkg:cran/A3@0.9.1",
       "expected_output": "pkg:cran/A3@0.9.1",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "cran-002",
       "description": "valid cran purl",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:cran/A3@0.9.1",
       "expected_output": {
@@ -24,20 +26,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "cran-003",
       "description": "valid cran purl. Roundtrip a canonical input to canonical output.",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:cran/A3@0.9.1",
       "expected_output": "pkg:cran/A3@0.9.1",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "cran-004",
       "description": "valid cran purl",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "cran",
@@ -49,29 +53,32 @@
       },
       "expected_output": "pkg:cran/A3@0.9.1",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "cran-005",
       "description": "invalid cran purl without name",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:cran/@0.9.1",
       "expected_output": null,
       "expected_failure": true,
-      "expected_failure_reason": "Should fail to parse a PURL from invalid purl input"
+      "expected_message": "Should fail to parse a PURL from invalid purl input"
     },
     {
+      "test_case_id": "cran-006",
       "description": "invalid cran purl without name",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:cran/@0.9.1",
       "expected_output": null,
       "expected_failure": true,
-      "expected_failure_reason": "Should fail to parse a PURL from invalid canonical purl input"
+      "expected_message": "Should fail to parse a PURL from invalid canonical purl input"
     },
     {
+      "test_case_id": "cran-007",
       "description": "invalid cran purl without name",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "cran",
@@ -83,11 +90,12 @@
       },
       "expected_output": null,
       "expected_failure": true,
-      "expected_failure_reason": "Should fail to build a PURL from invalid input components"
+      "expected_message": "Should fail to build a PURL from invalid input components"
     },
     {
+      "test_case_id": "cran-008",
       "description": "Parse test for PURL type: cran",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:cran/A3@1.0.0",
       "expected_output": {
@@ -99,20 +107,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "cran-009",
       "description": "Roundtrip test for PURL type: cran",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:cran/A3@1.0.0",
       "expected_output": "pkg:cran/A3@1.0.0",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "cran-010",
       "description": "Build test  for PURL type: cran",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "cran",
@@ -124,11 +134,12 @@
       },
       "expected_output": "pkg:cran/A3@1.0.0",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "cran-011",
       "description": "Parse test for PURL type: cran",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:cran/rJava@1.0-4",
       "expected_output": {
@@ -140,20 +151,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "cran-012",
       "description": "Roundtrip test for PURL type: cran",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:cran/rJava@1.0-4",
       "expected_output": "pkg:cran/rJava@1.0-4",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "cran-013",
       "description": "Build test  for PURL type: cran",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "cran",
@@ -165,11 +178,12 @@
       },
       "expected_output": "pkg:cran/rJava@1.0-4",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "cran-014",
       "description": "Parse test for PURL type: cran",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "parse",
       "input": "pkg:cran/caret@6.0-88",
       "expected_output": {
@@ -181,20 +195,22 @@
         "subpath": null
       },
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "cran-015",
       "description": "Roundtrip test for PURL type: cran",
-      "test_group": "base",
-      "test_type": "roundtrip",
+      "test_group": "required",
+      "test_type": "validate",
       "input": "pkg:cran/caret@6.0-88",
       "expected_output": "pkg:cran/caret@6.0-88",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     },
     {
+      "test_case_id": "cran-016",
       "description": "Build test  for PURL type: cran",
-      "test_group": "base",
+      "test_group": "required",
       "test_type": "build",
       "input": {
         "type": "cran",
@@ -206,7 +222,7 @@
       },
       "expected_output": "pkg:cran/caret@6.0-88",
       "expected_failure": false,
-      "expected_failure_reason": null
+      "expected_message": null
     }
   ]
 }
