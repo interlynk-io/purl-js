@@ -10,7 +10,7 @@ A spec-compliant [Package URL (PURL)](https://github.com/package-url/purl-spec) 
 - **Immutable & type-safe** — frozen instances, null-prototype qualifiers, full TypeScript types
 - **Secure by default** — null byte rejection, input length limits, prototype pollution protection
 - **Fast** — 34M ops/sec for typical package name encoding (see [Performance](#performance))
-- **862 tests** — 592 spec + 242 ECMA-427 compliance + 28 security
+- **876 tests** — 592 spec + 256 ECMA-427 compliance + 28 security
 
 ## Installation
 
@@ -116,6 +116,17 @@ PackageURL.parse('pkg:huggingface/google/bert-base-uncased@CD5EF3A3').toString()
 // "pkg:huggingface/google/bert-base-uncased@cd5ef3a3"
 ```
 
+#### Keeping the original case
+
+Tools that edit or display PURLs from existing data (for example an SBOM editor) may need to keep the original case, so that loading and saving a PURL doesn't change it. Pass `{ normalizeCase: false }`:
+
+```typescript
+PackageURL.parse('pkg:github/Package-URL/Purl-Spec@v1.0', { normalizeCase: false }).toString();
+// "pkg:github/Package-URL/Purl-Spec@v1.0"
+```
+
+This keeps namespace, name and version as given. Everything else still applies: validation, qualifier handling, encoding and PyPI separator normalization. `withVersion()`, `withoutVersion()` and `withQualifiers()` keep the option. The output may not be the spec's canonical form, so leave the default on when you need canonical PURLs, such as for matching or deduplication.
+
 ## API Reference
 
 ### `PackageURL` Class
@@ -135,8 +146,8 @@ All instances are immutable. Properties are `readonly`.
 
 | Method | Description |
 | ------ | ----------- |
-| `PackageURL.parse(purl: string): PackageURL` | Parse a PURL string (right-to-left algorithm). Throws on invalid input. |
-| `new PackageURL(type, namespace, name, version, qualifiers, subpath)` | Build from components with type-specific normalization and validation. |
+| `PackageURL.parse(purl: string, options?: PackageURLOptions): PackageURL` | Parse a PURL string (right-to-left algorithm). Throws on invalid input. |
+| `new PackageURL(type, namespace, name, version, qualifiers, subpath, options?)` | Build from components with type-specific normalization and validation. |
 | `toString(): string` | Return the canonical PURL string. |
 
 #### Transformations
@@ -156,13 +167,15 @@ All instances are immutable. Properties are `readonly`.
 | `getQualifier(key: string): string \| undefined` | Get a single qualifier value. |
 | `validate(): ValidationError \| null` | Full spec validation including type-specific rules. |
 
+`PackageURLOptions`: `{ normalizeCase?: boolean }`, default `true`. See [Keeping the original case](#keeping-the-original-case).
+
 ### Utility Functions
 
 | Function | Description |
 | -------- | ----------- |
-| `tryParse(purl: string): PackageURL \| null` | Parse without throwing — returns `null` on failure. |
-| `isValid(purl: string): boolean` | Check if a string is a valid PURL. |
-| `validateString(purl: string): ValidationError \| null` | Parse + validate in one step. Returns error details or `null`. |
+| `tryParse(purl: string, options?): PackageURL \| null` | Parse without throwing — returns `null` on failure. |
+| `isValid(purl: string, options?): boolean` | Check if a string is a valid PURL. |
+| `validateString(purl: string, options?): ValidationError \| null` | Parse + validate in one step. Returns error details or `null`. |
 
 ### Type Registry
 
@@ -248,7 +261,7 @@ registerType({
 
 ## Spec Compliance
 
-Fully compliant with [ECMA-427 / TC54](https://github.com/package-url/purl-spec). The test suite runs all 592 official spec tests (purl-test schema 0.2) copied verbatim from the upstream [`package-url/purl-spec`](https://github.com/package-url/purl-spec/tree/main/tests) repository, plus a dedicated 242-test ECMA-427 compliance suite. The type registry mirrors the upstream [type definitions](https://github.com/package-url/purl-spec/tree/main/types).
+Fully compliant with [ECMA-427 / TC54](https://github.com/package-url/purl-spec). The test suite runs all 592 official spec tests (purl-test schema 0.2) copied verbatim from the upstream [`package-url/purl-spec`](https://github.com/package-url/purl-spec/tree/main/tests) repository, plus a dedicated 256-test ECMA-427 compliance suite. The type registry mirrors the upstream [type definitions](https://github.com/package-url/purl-spec/tree/main/types).
 
 Seven upstream cases are skipped (listed with reasons in `test/spec.test.ts`): six expect uppercase qualifier keys such as `?Arch=` to be accepted and lowercased, which contradicts the required `gem-002`/`rpm-002` cases that expect parsing to fail (upstream [purl-spec#1027](https://github.com/package-url/purl-spec/issues/1027)); and `git-001` expects lowercasing although the `git` definition is case-sensitive.
 
@@ -327,7 +340,7 @@ npm install
 ### Tests
 
 ```bash
-npm test              # Run all 862 tests
+npm test              # Run all 876 tests
 npm run test:watch    # Watch mode
 npm run test:coverage # With coverage
 ```

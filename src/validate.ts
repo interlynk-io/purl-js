@@ -134,7 +134,8 @@ export function validate(purl: PackageURL): ValidationError | null {
 
     // Permitted characters, when the type definition specifies them
     const namePattern = typeDef.name.permittedCharacters;
-    if (namePattern && purl.name && !permittedRegExp(namePattern).test(purl.name)) {
+    const nameForCheck = typeDef.name.caseSensitive ? purl.name : purl.name?.toLowerCase();
+    if (namePattern && nameForCheck && !permittedRegExp(namePattern).test(nameForCheck)) {
       errors.push({
         field: 'name',
         code: 'invalid_characters',
@@ -142,7 +143,8 @@ export function validate(purl: PackageURL): ValidationError | null {
       });
     }
     const versionPattern = typeDef.version.permittedCharacters;
-    if (versionPattern && purl.version && !permittedRegExp(versionPattern).test(purl.version)) {
+    const versionForCheck = typeDef.version.caseSensitive ? purl.version : purl.version?.toLowerCase();
+    if (versionPattern && versionForCheck && !permittedRegExp(versionPattern).test(versionForCheck)) {
       errors.push({
         field: 'version',
         code: 'invalid_characters',
